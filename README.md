@@ -25,6 +25,7 @@ The cutoffs of 80/95 and 0.5/1.0 are common textbook choices, not values fitted 
 - `tests.py`: 7 tests on a small hand-made table.
 - `load_to_bigquery.py`: loads the raw rows into BigQuery. Run `python load_to_bigquery.py data/online_retail_II.xlsx YOUR_PROJECT_ID`.
 - `dbt_project/`: the same logic as dbt models for BigQuery, with schema tests. Copy `profiles.example.yml` to `~/.dbt/profiles.yml`, then run `dbt deps` and `dbt build` in that folder.
+- `export_for_tableau.py`: exports the dbt output as flat CSVs for Tableau (`results/tableau_products.csv` is committed; the monthly file is not).
 - `tableau_steps.md`: steps for the Tableau Public dashboard.
 
 ## Results (pandas, real data)

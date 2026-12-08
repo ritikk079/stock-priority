@@ -1,10 +1,10 @@
 # Tableau Public steps (you do these)
 
 1. Create a Tableau Public account and install Tableau Public Desktop (free).
-2. After `python abc_xyz.py <file>` runs, open `results/abc_xyz_products.csv` (or the BigQuery table export of `abc_xyz_products`).
+2. Open `results/tableau_products.csv` (one row per product, with `sales_share` and `sales_rank`). For a demand-over-time sheet, also open `data/tableau_monthly.csv` (one row per product and month) and relate the two on `stock_code`. Both come from `python export_for_tableau.py PROJECT_ID`.
 3. Build four sheets:
    - Matrix: rows ABC, columns XYZ, text = count of products, colour = sum of sales.
-   - Pareto: stock_code on columns sorted by sales, line of `cum_share`, reference lines at 0.80 and 0.95.
+   - Pareto: `sales_rank` on columns, line of `cum_share`, reference lines at 0.80 and 0.95.
    - Top 20 A-class products: bar of sales, filter abc = A, colour by xyz.
    - Product detail: table of description, sales, cv, class, with a filter on the 9 classes.
 4. Combine into one dashboard, add a filter action from the matrix to the detail table.
