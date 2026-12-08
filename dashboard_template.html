@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock priority dashboard (UCI Online Retail II)</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+    --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,.10);
+    --cx: #257de0; --cy: #f47230; --cz: #00b894;
+    --r1: #cfe2f8; --r4: #0d366b;
+    --hover: rgba(37,125,224,.08); --sel: rgba(37,125,224,.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #191919; --ink: #efefef; --ink-2: #c3c2b7; --muted: #9c9c9c;
+      --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,.10);
+      --cx: #338ced; --cy: #e76624; --cz: #00a888;
+      --r1: #16365e; --r4: #86b6ef;
+      --hover: rgba(51,140,237,.12); --sel: rgba(51,140,237,.24);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
+  .lede { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; max-width: 760px; }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); color: var(--ink-2); background: var(--surface); }
+  .notice { margin: 16px 0; padding: 10px 14px; border: 1px solid var(--border); border-left: 4px solid var(--cy); border-radius: 8px; background: var(--surface); color: var(--ink-2); font-size: 13px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 0 0 16px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-2); }
+  input, button { font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
+  input { min-width: 240px; }
+  button { cursor: pointer; }
+  button:hover { background: var(--hover); }
+  .chip { font-weight: 650; color: var(--ink); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi .label { font-size: 12px; color: var(--ink-2); }
+  .kpi .value { font-size: 26px; font-weight: 650; margin-top: 2px; letter-spacing: -.01em; }
+  .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  h2 { font-size: 15px; margin: 0; }
+  .sub2 { font-size: 12.5px; color: var(--ink-2); margin: 2px 0 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .full { margin-top: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  svg { display: block; width: 100%; overflow: visible; }
+  svg text { fill: var(--muted); font-size: 11px; }
+  svg text.val { fill: var(--ink); }
+  .matrix { display: grid; grid-template-columns: 34px repeat(3, 1fr); gap: 4px; align-items: stretch; }
+  .matrix .h { font-size: 12px; color: var(--ink-2); text-align: center; align-self: center; }
+  .cell { text-align: center; padding: 14px 6px; border-radius: 8px; border: 2px solid transparent; }
+  .cell b { display: block; font-size: 22px; font-weight: 650; }
+  .cell span { font-size: 12px; }
+  .cell.on { border-color: var(--ink); }
+  .tablewrap { overflow: auto; max-height: 420px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th { font-size: 12px; color: var(--ink-2); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+  th:nth-child(1), td:nth-child(1), th:nth-child(2), td:nth-child(2) { text-align: left; }
+  td.desc { white-space: normal; min-width: 200px; }
+  tbody tr:hover { background: var(--hover); }
+  #tip { position: fixed; pointer-events: none; z-index: 10; display: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+  #tip b { font-weight: 650; }
+  footer { margin-top: 20px; font-size: 12px; color: var(--muted); }
+  footer a { color: var(--ink-2); }
+  @media (max-width: 1000px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } input { min-width: 0; width: 100%; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Stock priority</h1>
+      <p class="lede">Which products should a UK online gift retailer count and restock first? Products ranked by sales value (A, B, C) and by how steady their monthly demand is (X, Y, Z).</p>
+    </div>
+    <span class="badge">Real public data: UCI Online Retail II · Dec 2009 to Nov 2011</span>
+  </header>
+
+  <p class="notice">This ranks priority from sales and demand steadiness. The data has no stock levels, so it cannot show stockouts, overstock or days of stock left. Sales are in pounds sterling.</p>
+
+  <div class="filters" role="group" aria-label="Filters">
+    <label>Search product <input id="q" type="search" placeholder="Name or stock code"></label>
+    <label>Class filter <span class="chip" id="selLabel">All classes</span></label>
+    <button id="reset" type="button">Reset</button>
+  </div>
+
+  <section class="kpis" id="kpis" aria-label="Key figures"></section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>ABC-XYZ matrix</h2>
+      <p class="sub2">Number of products per class. Darker means more sales. Click a cell to filter the table and the bars.</p>
+      <div class="matrix" id="matrix"></div>
+    </section>
+    <section class="card">
+      <h2>Pareto: share of sales by product rank</h2>
+      <p class="sub2">Products sorted by sales. A few products carry most of the revenue.</p>
+      <div id="pareto"></div>
+    </section>
+  </div>
+
+  <section class="card full">
+    <h2 id="topTitle"></h2>
+    <p class="sub2">Sales in pounds, bar colour is the demand class (X steady, Y variable, Z erratic).</p>
+    <div class="legend" aria-label="Legend">
+      <span><i style="background:var(--cx)"></i>X steady (CV up to 0.5)</span>
+      <span><i style="background:var(--cy)"></i>Y variable (0.5 to 1.0)</span>
+      <span><i style="background:var(--cz)"></i>Z erratic (above 1.0)</span>
+    </div>
+    <div id="top"></div>
+  </section>
+
+  <section class="card full">
+    <h2>Product detail</h2>
+    <p class="sub2" id="tblSub"></p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Code</th><th>Product</th><th>Class</th><th>Sales</th><th>Share of sales</th><th>CV</th><th>Months sold</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Method: cancellations, non-product codes and zero or negative quantity or price are removed; only full calendar months are used (Dec 2009 to Nov 2011). ABC: products needed to reach 80% of sales are A, the next 15% B, the last 5% C. XYZ: coefficient of variation of monthly units, months with no sales count as zero, X up to 0.5, Y up to 1.0, Z above 1.0. Cutoffs are common textbook choices.
+    Data: Daqing Chen, Online Retail II, UCI Machine Learning Repository, DOI 10.24432/C5CG6D, CC BY 4.0.
+    <a href="https://github.com/ritikk079/stock-priority">Code and method on GitHub</a>.
+  </footer>
+</main>
+<div id="tip" role="status"></div>
+
+<script>
+const COLS = ["code","desc","abc","xyz","sales","cv","units","months","rank","cum"];
+const DATA = __DATA__.map(r => Object.fromEntries(COLS.map((c, i) => [c, r[i]])));
+const TOTAL = DATA.reduce((s, r) => s + r.sales, 0);
+const COLOR = { X: "var(--cx)", Y: "var(--cy)", Z: "var(--cz)" };
+const fmtN = n => n.toLocaleString("en-GB");
+const gbp = n => "£" + Math.round(n).toLocaleString("en-GB");
+const gbpShort = n => n >= 1e6 ? "£" + (n / 1e6).toFixed(1) + "m" : "£" + Math.round(n / 1e3) + "k";
+const pct = (n, d = 1) => (n * 100).toFixed(d) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = id => document.getElementById(id);
+const tip = $("tip");
+let sel = null, query = "";
+
+function showTip(e, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const w = tip.offsetWidth, x = Math.min(e.clientX + 14, innerWidth - w - 8);
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = (e.clientY + 14) + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+function kpis() {
+  const a = DATA.filter(r => r.abc === "A"), ax = DATA.filter(r => r.abc === "A" && r.xyz === "X"), x = DATA.filter(r => r.xyz === "X");
+  const sumS = rs => rs.reduce((s, r) => s + r.sales, 0);
+  const items = [
+    ["Products ranked", fmtN(DATA.length), gbpShort(TOTAL) + " total sales"],
+    ["A products", fmtN(a.length), pct(a.length / DATA.length, 0) + " of products, " + pct(sumS(a) / TOTAL, 0) + " of sales"],
+    ["AX products", fmtN(ax.length), "high value and steady, " + pct(sumS(ax) / TOTAL) + " of sales"],
+    ["Steady (X) products", fmtN(x.length), pct(x.length / DATA.length) + " of all products"]
+  ];
+  $("kpis").innerHTML = items.map(([l, v, s]) => `<div class="card kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${s}</div></div>`).join("");
+}
+
+function matrix() {
+  const g = {}; let max = 0;
+  for (const r of DATA) { const k = r.abc + r.xyz; (g[k] ??= { n: 0, s: 0 }); g[k].n++; g[k].s += r.sales; }
+  for (const k in g) max = Math.max(max, g[k].s);
+  let h = '<div></div>' + ["X", "Y", "Z"].map(c => `<div class="h">${c}</div>`).join("");
+  for (const a of ["A", "B", "C"]) {
+    h += `<div class="h">${a}</div>`;
+    for (const x of ["X", "Y", "Z"]) {
+      const k = a + x, c = g[k] || { n: 0, s: 0 }, f = Math.sqrt(c.s / max);
+      const dark = f > 0.55;
+      h += `<button type="button" class="cell${sel === k ? " on" : ""}" data-k="${k}" aria-pressed="${sel === k}"
+        style="background:color-mix(in srgb, var(--r4) ${Math.round(f * 100)}%, var(--r1)); color:${dark ? "#fff" : "var(--ink)"}">
+        <b>${fmtN(c.n)}</b><span>${k} · ${pct(c.s / TOTAL)} of sales</span></button>`;
+    }
+  }
+  $("matrix").innerHTML = h;
+  document.querySelectorAll(".cell").forEach(b => {
+    b.onclick = () => { sel = sel === b.dataset.k ? null : b.dataset.k; render(); };
+    b.onmousemove = e => { const c = g[b.dataset.k]; showTip(e, `<b>${b.dataset.k}</b><br>${fmtN(c.n)} products<br>${gbp(c.s)} sales (${pct(c.s / TOTAL)})`); };
+    b.onmouseleave = hideTip;
+  });
+}
+
+function pareto() {
+  const W = 560, H = 250, L = 40, R = 12, T = 12, B = 30, n = DATA.length;
+  const x = i => L + (i / n) * (W - L - R), y = v => T + (1 - v) * (H - T - B);
+  const nA = DATA.filter(r => r.abc === "A").length, nB = DATA.filter(r => r.abc !== "C").length;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative share of sales by product rank">`;
+  for (const v of [0, .25, .5, .75, 1]) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v * 100}%</text>`;
+  for (const [v, lab] of [[.8, "80%"], [.95, "95%"]]) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--axis)" stroke-dasharray="4 3"/>`;
+  s += `<line x1="${x(nA)}" x2="${x(nA)}" y1="${y(.8)}" y2="${H - B}" stroke="var(--axis)" stroke-dasharray="4 3"/><line x1="${x(nB)}" x2="${x(nB)}" y1="${y(.95)}" y2="${H - B}" stroke="var(--axis)" stroke-dasharray="4 3"/>`;
+  s += `<path d="M${DATA.map((r, i) => `${x(i + 1).toFixed(1)},${y(r.cum).toFixed(1)}`).join("L")}" fill="none" stroke="var(--cx)" stroke-width="2"/>`;
+  s += `<text class="val" x="${x(nA) + 6}" y="${y(.8) + 16}">A: top ${fmtN(nA)} products = 80% of sales</text>`;
+  s += `<text class="val" x="${x(nB) - 6}" y="${y(.95) + 16}" text-anchor="end">B ends at ${fmtN(nB)}</text>`;
+  for (const t of [0, 1000, 2000, 3000, 4000]) s += `<text x="${x(t)}" y="${H - 12}" text-anchor="middle">${fmtN(t)}</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 1}" text-anchor="middle">Product rank by sales</text>`;
+  s += `<line id="cross" y1="${T}" y2="${H - B}" stroke="var(--ink-2)" style="display:none"/><rect id="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg>`;
+  $("pareto").innerHTML = s;
+  const hit = $("hit"), cross = $("cross");
+  hit.onmousemove = e => {
+    const r = hit.getBoundingClientRect(), i = Math.min(n - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * n)));
+    const d = DATA[i]; cross.setAttribute("x1", x(i + 1)); cross.setAttribute("x2", x(i + 1)); cross.style.display = "";
+    showTip(e, `<b>Rank ${fmtN(d.rank)}: ${esc(d.desc)}</b><br>${d.abc}${d.xyz} · ${gbp(d.sales)}<br>Top ${fmtN(d.rank)} products = ${pct(d.cum)} of sales`);
+  };
+  hit.onmouseleave = () => { cross.style.display = "none"; hideTip(); };
+}
+
+function topChart() {
+  const base = sel ? DATA.filter(r => r.abc + r.xyz === sel) : DATA.filter(r => r.abc === "A");
+  const rows = base.slice(0, 20);   // DATA is sorted by sales
+  $("topTitle").textContent = sel ? `Top ${rows.length} products in class ${sel}` : "Top 20 A-class products";
+  const W = 1000, rh = 24, L = 250, R = 110, H = rows.length * rh + 8, max = Math.max(...rows.map(r => r.sales), 1);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales of the top products by class">`;
+  rows.forEach((r, i) => {
+    const y = i * rh + 4, w = (r.sales / max) * (W - L - R);
+    const name = r.desc.length > 34 ? r.desc.slice(0, 33) + "…" : r.desc;
+    s += `<g class="b" data-i="${i}"><rect x="0" y="${y - 2}" width="${W}" height="${rh}" fill="transparent"/>
+      <text x="${L - 8}" y="${y + 13}" text-anchor="end" class="val">${esc(name)}</text>
+      <path d="M${L},${y + 2}H${L + Math.max(w - 4, 1)}a4,4 0 0 1 4,4v4a4,4 0 0 1 -4,4H${L}z" fill="${COLOR[r.xyz]}"/>
+      <text x="${L + w + 8}" y="${y + 13}" class="val">${gbp(r.sales)} · ${r.abc}${r.xyz}</text></g>`;
+  });
+  $("top").innerHTML = s + "</svg>";
+  document.querySelectorAll("#top .b").forEach(g => {
+    const r = rows[+g.dataset.i];
+    g.onmousemove = e => showTip(e, `<b>${esc(r.desc)}</b> (${esc(r.code)})<br>${r.abc}${r.xyz} · ${gbp(r.sales)} · ${pct(r.sales / TOTAL)} of sales<br>CV ${r.cv.toFixed(2)} · sold in ${r.months} of 24 months`);
+    g.onmouseleave = hideTip;
+  });
+}
+
+function table() {
+  const q = query.trim().toLowerCase();
+  let rs = DATA.filter(r => (!sel || r.abc + r.xyz === sel) && (!q || r.desc.toLowerCase().includes(q) || r.code.toLowerCase().includes(q)));
+  const shown = rs.slice(0, 200);
+  $("tblSub").textContent = `${fmtN(rs.length)} products${sel ? " in class " + sel : ""}${q ? " matching “" + query.trim() + "”" : ""}, highest sales first${rs.length > shown.length ? "; showing the first 200" : ""}.`;
+  $("rows").innerHTML = shown.map(r => `<tr><td>${esc(r.code)}</td><td class="desc">${esc(r.desc)}</td><td>${r.abc}${r.xyz}</td><td>${gbp(r.sales)}</td><td>${pct(r.sales / TOTAL, 2)}</td><td>${r.cv.toFixed(2)}</td><td>${r.months}</td></tr>`).join("");
+}
+
+function render() {
+  $("selLabel").textContent = sel ? "Class " + sel : "All classes";
+  matrix(); topChart(); table();
+}
+$("q").oninput = e => { query = e.target.value; table(); };
+$("reset").onclick = () => { sel = null; query = ""; $("q").value = ""; render(); };
+kpis(); pareto(); render();
+</script>
+</body>
+</html>
