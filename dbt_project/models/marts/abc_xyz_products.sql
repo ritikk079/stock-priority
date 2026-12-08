@@ -1,4 +1,4 @@
-with sales as (
+with product_sales as (
     select s.stock_code, sum(s.sales) as sales
     from {{ ref('stg_sales_lines') }} s
     where s.sale_month <= (select max(sale_month) from {{ ref('product_month_units') }})
@@ -17,7 +17,7 @@ ranked as (
            sum(sales) over (order by sales desc, stock_code rows between unbounded preceding and 1 preceding) as sales_before,
            sum(sales) over () as total_sales,
            sum(sales) over (order by sales desc, stock_code) as sales_running
-    from sales
+    from product_sales
 ),
 names as (
     select stock_code, approx_top_count(description, 1)[offset(0)].value as description

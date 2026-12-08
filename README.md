@@ -2,7 +2,7 @@
 
 Which products should a UK online gift retailer count and restock first? This project ranks products by sales value (ABC) and by how steady their monthly demand is (XYZ).
 
-Status: work in progress. The pandas script has been run on the real data and the results are below. The dbt models have not been run and there is no dashboard yet.
+Status: work in progress. The pandas script has been run on the real data and the results are below. The dbt models have been run on BigQuery and match the pandas results. There is no dashboard yet.
 
 ## What the data can and cannot answer
 
@@ -23,7 +23,8 @@ The cutoffs of 80/95 and 0.5/1.0 are common textbook choices, not values fitted 
 
 - `abc_xyz.py`: cleaning and classification in pandas. Run `python abc_xyz.py path/to/online_retail_II.xlsx`.
 - `tests.py`: 7 tests on a small hand-made table.
-- `dbt_project/`: the same logic as dbt models for BigQuery, with schema tests.
+- `load_to_bigquery.py`: loads the raw rows into BigQuery. Run `python load_to_bigquery.py data/online_retail_II.xlsx YOUR_PROJECT_ID`.
+- `dbt_project/`: the same logic as dbt models for BigQuery, with schema tests. Copy `profiles.example.yml` to `~/.dbt/profiles.yml`, then run `dbt deps` and `dbt build` in that folder.
 - `tableau_steps.md`: steps for the Tableau Public dashboard.
 
 ## Results (pandas, real data)
@@ -45,11 +46,11 @@ After cleaning, 30,494 of 1,067,371 rows were removed (19,494 cancellations, 4,8
 
 - `python tests.py` passes (7 tests). They check each cleaning rule, the partial-month rule, the ABC cutoffs and the XYZ calculation on invented rows.
 - `python abc_xyz.py data/online_retail_II.xlsx` runs on the full file and the counts above match its output.
+- `dbt build` on a BigQuery sandbox project passes all 13 steps (3 models, 10 data tests). Its output has the same 4,706 products, the same nine class counts, and no difference in class, sales or units for any product compared with `results/abc_xyz_products.csv`.
 
 ## Not yet done
 
 - To rerun, download `online+retail+ii.zip` from the UCI link above and unzip it into `data/` (the folder is not committed).
-- The dbt models have not been run, and dbt is not installed here. They are written for BigQuery and need a project and a loaded raw table.
 - The Tableau dashboard is not built.
 
 ## Credit
