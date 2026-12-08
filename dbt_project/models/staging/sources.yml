@@ -1,0 +1,6 @@
+version: 2
+sources:
+  - name: raw
+    schema: stock_priority
+    tables:
+      - name: online_retail_ii   # load the raw rows here; columns: invoice, stock_code, description, quantity, invoice_date, price, customer_id, country

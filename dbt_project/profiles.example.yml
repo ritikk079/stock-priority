@@ -1,0 +1,11 @@
+# Copy to ~/.dbt/profiles.yml and fill in. BigQuery sandbox, OAuth sign-in via `gcloud auth application-default login` (done by you).
+stock_priority:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: YOUR_GCP_PROJECT_ID
+      dataset: stock_priority
+      location: EU
+      threads: 4

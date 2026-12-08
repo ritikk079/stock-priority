@@ -1,0 +1,27 @@
+version: 2
+models:
+  - name: stg_sales_lines
+    columns:
+      - name: stock_code
+        tests: [not_null]
+      - name: quantity
+        tests: [not_null]
+  - name: product_month_units
+    tests:
+      - unique:
+          column_name: "stock_code || '|' || cast(sale_month as string)"
+  - name: abc_xyz_products
+    columns:
+      - name: stock_code
+        tests: [unique, not_null]
+      - name: abc
+        tests:
+          - not_null
+          - accepted_values: {values: ['A', 'B', 'C']}
+      - name: xyz
+        tests:
+          - not_null
+          - accepted_values: {values: ['X', 'Y', 'Z']}
+      - name: cum_share
+        tests:
+          - dbt_utils.accepted_range: {min_value: 0, max_value: 1.0000001}

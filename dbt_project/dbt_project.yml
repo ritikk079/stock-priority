@@ -1,0 +1,14 @@
+name: stock_priority
+version: "1.0.0"
+config-version: 2
+profile: stock_priority
+model-paths: ["models"]
+vars:
+  abc_a_cutoff: 0.80
+  abc_b_cutoff: 0.95
+  xyz_x_cutoff: 0.5
+  xyz_y_cutoff: 1.0
+models:
+  stock_priority:
+    staging: {+materialized: view}
+    marts: {+materialized: table}
