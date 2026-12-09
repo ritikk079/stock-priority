@@ -7,6 +7,6 @@
    - Pareto: `sales_rank` on columns, line of `cum_share`, reference lines at 0.80 and 0.95.
    - Top 20 A-class products: bar of sales, filter abc = A, colour by xyz.
    - Product detail: table of description, sales, cv, class, with a filter on the 9 classes.
-4. Combine into one dashboard, add a filter action from the matrix to the detail table.
+4. Combine into one dashboard, add a filter action from the matrix to Top 20 and the detail table. On the Top 20 sheet, add the action filter to context, so the top 20 is taken inside the clicked class.
 5. Add a note box: "Ranks priority from sales and demand steadiness. The data has no stock levels, so it cannot show stockouts."
 6. Save to Tableau Public, copy the URL into the README. Check you can explain every sheet before listing it anywhere.
