@@ -7,7 +7,7 @@ Live dashboards, both built from the CSV exported out of BigQuery:
 - HTML: https://ritikk079.github.io/stock-priority/
 - Tableau Public: https://public.tableau.com/app/profile/ritik.kumar1567/viz/Stockpriority/Stockpriority
 
-Status: work in progress. The pandas script has been run on the real data and the results are below. The dbt models have been run on BigQuery and match the pandas results. The HTML and Tableau Public dashboards are built.
+Status: finished. The pandas script has been run on the real data and the results are below. The dbt models on BigQuery give the same results, and both dashboards are live.
 
 ## What the data can and cannot answer
 
@@ -49,16 +49,19 @@ After cleaning, 30,494 of 1,067,371 rows were removed (19,494 cancellations, 4,8
 - Full per-product output is in `results/abc_xyz_products.csv`.
 - This is one run with textbook cutoffs. It ranks products by sales and variability; it does not say how much stock to hold.
 
-## Verified so far
+## Verification
 
 - `python tests.py` passes (7 tests). They check each cleaning rule, the partial-month rule, the ABC cutoffs and the XYZ calculation on invented rows.
 - `python abc_xyz.py data/online_retail_II.xlsx` runs on the full file and the counts above match its output.
 - `dbt build` on a BigQuery sandbox project passes all 13 steps (3 models, 10 data tests). Its output has the same 4,706 products, the same nine class counts, and no difference in class, sales or units for any product compared with `results/abc_xyz_products.csv`.
 
-## Not yet done
+## Rerun
 
-- To rerun, download `online+retail+ii.zip` from the UCI link above and unzip it into `data/` (the folder is not committed).
-- The Tableau dashboard (1200 x 1320) shows the matrix, Pareto curve, top 20 and a product table. On the published page, clicking a matrix cell filters Top 20 and the product table to that class (checked in a browser); the Pareto curve always shows all products. The class filter is a context filter, so Top 20 shows the 20 best sellers inside the clicked class, as the HTML dashboard does. The product table is sorted by sales.
+Download `online+retail+ii.zip` from the UCI link above and unzip it into `data/` (the folder is not committed).
+
+## Tableau dashboard
+
+The Tableau dashboard (1200 x 1320) shows the matrix, Pareto curve, top 20 and a product table. On the published page, clicking a matrix cell filters Top 20 and the product table to that class (checked in a browser); the Pareto curve always shows all products. The class filter is a context filter, so Top 20 shows the 20 best sellers inside the clicked class, as the HTML dashboard does. The product table is sorted by sales.
 
 ## Credit
 
