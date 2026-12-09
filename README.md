@@ -58,7 +58,7 @@ After cleaning, 30,494 of 1,067,371 rows were removed (19,494 cancellations, 4,8
 ## Not yet done
 
 - To rerun, download `online+retail+ii.zip` from the UCI link above and unzip it into `data/` (the folder is not committed).
-- The Tableau dashboard (1200 x 1320) shows the matrix, Pareto curve, top 20 and a product table. On the published page, clicking a matrix cell filters the Pareto, Top 20 and product table (checked in a browser). Tableau cuts the top 20 first, so Top 20 then shows that class's members among the overall top 20, not the top 20 inside the class (the HTML dashboard does the latter). Known issue: on the published page the matrix rows appear in the order B, C, A, not A, B, C.
+- The Tableau dashboard (1200 x 1320) shows the matrix, Pareto curve, top 20 and a product table. On the published page, clicking a matrix cell filters the Pareto, Top 20 and product table (checked in a browser). Tableau cuts the top 20 first, so Top 20 then shows that class's members among the overall top 20, not the top 20 inside the class (the HTML dashboard does the latter).
 
 ## Credit
 
