@@ -2,9 +2,12 @@
 
 Which products should a UK online gift retailer count and restock first? This project ranks products by sales value (ABC) and by how steady their monthly demand is (XYZ).
 
-Live dashboard: https://ritikk079.github.io/stock-priority/ (HTML, built from the CSV exported out of BigQuery).
+Live dashboards, both built from the CSV exported out of BigQuery:
 
-Status: work in progress. The pandas script has been run on the real data and the results are below. The dbt models have been run on BigQuery and match the pandas results. The HTML dashboard is built; the Tableau version is not.
+- HTML: https://ritikk079.github.io/stock-priority/
+- Tableau Public: https://public.tableau.com/app/profile/ritik.kumar1567/viz/Stockpriority/Stockpriority
+
+Status: work in progress. The pandas script has been run on the real data and the results are below. The dbt models have been run on BigQuery and match the pandas results. The HTML and Tableau Public dashboards are built.
 
 ## What the data can and cannot answer
 
@@ -29,7 +32,7 @@ The cutoffs of 80/95 and 0.5/1.0 are common textbook choices, not values fitted 
 - `dbt_project/`: the same logic as dbt models for BigQuery, with schema tests. Copy `profiles.example.yml` to `~/.dbt/profiles.yml`, then run `dbt deps` and `dbt build` in that folder.
 - `dashboard_template.html`, `build_dashboard.py`: build `index.html`, the interactive dashboard (matrix, Pareto, top 20, product table). Run `python build_dashboard.py` after `export_for_tableau.py`; `index.html` is generated, so change the template and rebuild.
 - `export_for_tableau.py`: exports the dbt output as flat CSVs for Tableau (`results/tableau_products.csv` is committed; the monthly file is not).
-- `tableau_steps.md`: steps for the Tableau Public dashboard.
+- `tableau_steps.md`: the steps used for the Tableau Public dashboard.
 
 ## Results (pandas, real data)
 
@@ -55,7 +58,7 @@ After cleaning, 30,494 of 1,067,371 rows were removed (19,494 cancellations, 4,8
 ## Not yet done
 
 - To rerun, download `online+retail+ii.zip` from the UCI link above and unzip it into `data/` (the folder is not committed).
-- The Tableau Public dashboard is not built (the HTML dashboard above covers the same four views).
+- Tableau layout is basic: the Top 20 and detail views are compact, and two parameter boxes (the 0.80 and 0.95 reference lines) still show on the dashboard.
 
 ## Credit
 

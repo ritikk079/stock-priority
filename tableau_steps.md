@@ -1,4 +1,4 @@
-# Tableau Public steps (you do these)
+# Tableau Public steps
 
 1. Create a Tableau Public account and install Tableau Public Desktop (free).
 2. Open `results/tableau_products.csv` (one row per product, with `sales_share` and `sales_rank`). For a demand-over-time sheet, also open `data/tableau_monthly.csv` (one row per product and month) and relate the two on `stock_code`. Both come from `python export_for_tableau.py PROJECT_ID`.
