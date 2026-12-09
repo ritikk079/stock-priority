@@ -58,7 +58,7 @@ After cleaning, 30,494 of 1,067,371 rows were removed (19,494 cancellations, 4,8
 ## Not yet done
 
 - To rerun, download `online+retail+ii.zip` from the UCI link above and unzip it into `data/` (the folder is not committed).
-- Tableau layout is basic: the Top 20 and detail views are compact, and two parameter boxes (the 0.80 and 0.95 reference lines) still show on the dashboard.
+- In the Tableau dashboard, clicking a matrix cell filters Top 20 and Product detail. Tableau cuts the top 20 first, so Top 20 then shows that class's members among the overall top 20, not the top 20 inside the class (the HTML dashboard does the latter).
 
 ## Credit
 
