@@ -4,6 +4,8 @@
 
 Which products should a UK online gift retailer count and restock first? This project ranks products by sales value (ABC) and by how steady their monthly demand is (XYZ).
 
+**Result:** of 4,706 products, 110 are high-value with steady demand (AX). They make up 14.7% of sales and are the clearest candidates to count and restock first.
+
 Live dashboards, both built from the CSV exported out of BigQuery:
 
 - HTML: https://ritikk079.github.io/stock-priority/
