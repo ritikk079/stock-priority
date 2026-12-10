@@ -1,6 +1,0 @@
-Which products should a gift shop count first? I ranked 4,706 products from a UK online retailer by sales value and by how steady their demand is.
-
-110 of them sell well and sell steadily, and they bring in 14.7% of sales. The data has no stock levels, so this ranks priorities and does not say how much to hold.
-
-Data: Daqing Chen, Online Retail II, UCI, CC BY 4.0.
-https://ritikk079.github.io/stock-priority/
