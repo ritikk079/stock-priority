@@ -1,5 +1,7 @@
 # Stock priority
 
+**[Watch the launch video](https://ritikk079.github.io/assets/video/stock.mp4)**
+
 Which products should a UK online gift retailer count and restock first? This project ranks products by sales value (ABC) and by how steady their monthly demand is (XYZ).
 
 Live dashboards, both built from the CSV exported out of BigQuery:
